@@ -45,3 +45,19 @@ PKG=gno.land/r/<your address>/numberstand GNOKEY_PASS=… GUEST_PASS=… ./seed_
 The second deployment is v0.2, so it also refuses a ticket at a closed stand. The state this
 repository's README describes (`served 1`, `skipped 1`, `#3` and `#4` waiting) is what
 `seed_demo.sh` recreates.
+
+## Reading the healthcheck
+
+`./scripts/healthcheck.sh` asks gnoweb over HTTPS (`curl`) whether the stand page still renders with
+its counters, retries five times (the public endpoint load-balances over backends that can answer
+`502` or lag behind the block holding the package), and prints the counters it saw, for example:
+
+```
+stand 1: Next to be called: #3 Waiting 2 Served 1 Skipped (no-show) 1 Last number handed out 4
+OK: gnoweb renders stand 1 with its counters (attempt 1)
+note: gnokey not installed — gnoweb check only (set GNOKEY=/path/to/gnokey for the RPC cross-check)
+```
+
+`gnokey` is optional: when it is on the PATH the same render is also requested through RPC and a
+disagreement is reported as a note, not a failure. A missing `gnokey` is never reported as a dead
+realm — exit 0 means the page a judge opens is live, exit 1 means all five attempts missed.
