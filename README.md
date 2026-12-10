@@ -1,1 +1,86 @@
 # NumberStand
+
+**An on-chain take-a-number queue for small shops.** A barber, a clinic, a food stall opens a
+stand; customers take a number; the counter calls the next one. The order is fixed by the chain,
+every call, skip and cancellation stays on the record, and each stand is a link anyone can check.
+
+Live on the Gno.land testnet (Onyx):
+
+- Home — all stands: https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand
+- A stand mid-shift (served 1, skipped 1, two waiting): https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand:stand/1
+
+## The problem
+
+A paper roll of numbers answers one question — who is next — and nothing else. When the roll is
+lost, the queue jumps, a regular gets called twice, or a customer says "I was here first", there
+is no record to check. Apps that solve this put the queue on a company's server, so the shop and
+the customer are again trusting somebody's private database.
+
+NumberStand puts the queue in a realm. The ticket numbers, the calls and the no-shows are state on
+Gno.land; the page is rendered by the realm itself in gnoweb, so there is nothing to install and
+no server to trust. A customer can open the stand link and see their place. A shop can show that
+number 2 was called and nobody came.
+
+## What it does
+
+| Action | Who | Rule |
+| --- | --- | --- |
+| `OpenStand(name)` | anyone | Opens a stand; the caller becomes its counter |
+| `Take(standID, displayName)` | anyone | Hands out the next number; one address holds at most one ticket per stand |
+| `CallNext(standID)` | counter | Marks the ticket at the head as called; one at a time |
+| `Serve(standID)` | counter | Closes the called ticket, counts it as served |
+| `Skip(standID)` | counter | Voids the called ticket as a no-show; **the number is not reused** |
+| `Cancel(standID)` | ticket holder | Removes your own ticket from anywhere in the queue, unless it has been called |
+| `CloseStand(standID)` | counter | Closes a stand whose queue is empty |
+
+Numbers are never reused inside a stand. A skipped ticket leaves a permanent gap, which is the
+difference between a queue that is honest about its no-shows and one that quietly rewrites them.
+
+## Why a realm and not a table in a database
+
+- **No server to trust.** The realm renders its own page; the counter and the customers read the
+  same state.
+- **The record is the product.** Served, skipped and last-number-handed-out are in the same state
+  as the queue, so a dispute is settled by reading the stand, not by asking the owner.
+- **One address, one place.** A phone cannot reserve a row of numbers.
+- **Small enough to audit.** Roughly 500 lines of Gno across the state, the rules, the crossing
+  functions and the renderer.
+
+## Run it
+
+```bash
+# needs a gnolang/gno checkout (v1.8.1) for the standard library sources
+export GNOROOT=/path/to/gno
+gno test .          # 12 tests, no network
+```
+
+Deploy to a testnet (the Onyx endpoints are in `scripts/deploy.sh`):
+
+```bash
+GNOKEY_PASS=… ./scripts/deploy.sh
+```
+
+## Layout
+
+| File | What lives there |
+| --- | --- |
+| `state.gno` | `Stand`, `Ticket`, the stand registry and small text helpers |
+| `rules.gno` | every rule as a plain function over `(stand, address)` — testable without a realm frame |
+| `api.gno` | the crossing functions: user-call check, then delegate to the rules |
+| `render.gno` | the gnoweb UI: the list of stands and one stand's queue |
+| `numberstand_test.gno` | 12 tests: order, duplicate tickets, counter-only calls, serve, skip gaps, cancel, queue full, close, render |
+
+## Limits, stated plainly
+
+- The queue is per stand and bounded at 60 tickets; that bound keeps one render and one shift
+  small enough for a single transaction.
+- Wait-time estimates are deliberately not shown: a shop's service time is not on chain, and an
+  invented estimate would be worse than none.
+- The counter is a single address. A shop with several staff needs one key per shift, or a
+  future version that adds counters as members.
+- The testnet may reset; the realm is deployed from source in `scripts/deploy.sh` at any time.
+
+## Hackathon
+
+Built for the **Gnome Tavern Hackathon** (Gno.land, 2026). Submission record:
+[`docs/JUDGES.md`](docs/JUDGES.md).
