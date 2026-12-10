@@ -76,7 +76,7 @@ later version rather than an implicit one now.
 ```bash
 # needs a gnolang/gno checkout (v1.8.1) for the standard library sources
 export GNOROOT=/path/to/gno
-gno test .          # 13 tests, no network
+gno test .          # 14 tests, no network
 ```
 
 Deploy to a testnet (the Onyx endpoints are in `scripts/deploy.sh`):

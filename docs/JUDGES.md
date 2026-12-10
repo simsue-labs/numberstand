@@ -9,7 +9,7 @@ you to trust a screenshot.
 | A stand mid-shift: 1 served, 1 no-show, 2 waiting | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand:stand/1 |
 | The queue contract | `state.gno`, `rules.gno`, `api.gno` |
 | The UI the realm renders | `render.gno` |
-| The tests | `gno test .` → 13 tests, no network |
+| The tests | `gno test .` → 14 tests, no network |
 | Deployment | `scripts/deploy.sh` (Onyx testnet, chain id `onyx-1`) |
 
 ## What the live stand shows

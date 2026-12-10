@@ -205,6 +205,21 @@ func TestClosedStandRefusesTickets(t *testing.T) {
 	}
 }
 
+func TestDisplayNameCleaning(t *testing.T) {
+	s := fresh(t, "Names")
+	take(s, bob, "  Bob|the   barber  ", now)
+	got := s.Queue[0].Name
+	if strings.Contains(got, "|") || strings.Contains(got, "  ") {
+		t.Fatalf("display name not cleaned: %q", got)
+	}
+	if len(got) > MaxDisplayLen {
+		t.Fatalf("display name too long: %q", got)
+	}
+	if s.Queue[0].Name == "" {
+		t.Fatalf("a cleaned name should not be empty")
+	}
+}
+
 func TestRender(t *testing.T) {
 	n := len(stands)
 	defer func() { stands = stands[:n] }()
