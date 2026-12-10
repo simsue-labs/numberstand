@@ -8,7 +8,8 @@
 - `TestDisplayNameCleaning`: a pipe and repeated spaces in a display name are cleaned before it
   reaches the queue table.
 - CI: `gno fmt` diff check and `gno test .` on every push (`.github/workflows/test.yml`).
-- 14 tests.
+- 15 tests, including a 400-step random walk over the rules that re-checks the invariants
+  (ascending unique numbers, serving is the head, served + skipped + waiting + cancelled = handed out).
 
 ## v0.1 — deployed to the Onyx testnet, 2026-12-11
 

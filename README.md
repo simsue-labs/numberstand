@@ -76,7 +76,7 @@ later version rather than an implicit one now.
 ```bash
 # needs a gnolang/gno checkout (v1.8.1) for the standard library sources
 export GNOROOT=/path/to/gno
-gno test .          # 14 tests, no network
+gno test .          # 15 tests, no network
 ```
 
 Deploy to a testnet (the Onyx endpoints are in `scripts/deploy.sh`):
@@ -94,7 +94,7 @@ GNOKEY_PASS=… ./scripts/deploy.sh
 | `rules.gno` | every rule as a plain function over `(stand, address)` — testable without a realm frame |
 | `api.gno` | the crossing functions: user-call check, then delegate to the rules |
 | `render.gno` | the gnoweb UI: the list of stands and one stand's queue |
-| `numberstand_test.gno` | 14 tests: order, duplicate tickets, counter-only calls, serve, skip gaps, cancel, queue full, close, closed-stand refusal, name cleaning, render, crossing call |
+| `numberstand_test.gno` + `invariants_test.gno` | 15 tests: order, duplicate tickets, counter-only calls, serve, skip gaps, cancel, queue full, close, closed-stand refusal, name cleaning, render, crossing call, and a 400-step random walk that re-checks the invariants after every action |
 
 ## Limits, stated plainly
 
