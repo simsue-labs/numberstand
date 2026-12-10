@@ -94,7 +94,7 @@ GNOKEY_PASS=… ./scripts/deploy.sh
 | `rules.gno` | every rule as a plain function over `(stand, address)` — testable without a realm frame |
 | `api.gno` | the crossing functions: user-call check, then delegate to the rules |
 | `render.gno` | the gnoweb UI: the list of stands and one stand's queue |
-| `numberstand_test.gno` | 12 tests: order, duplicate tickets, counter-only calls, serve, skip gaps, cancel, queue full, close, render |
+| `numberstand_test.gno` | 14 tests: order, duplicate tickets, counter-only calls, serve, skip gaps, cancel, queue full, close, closed-stand refusal, name cleaning, render, crossing call |
 
 ## Limits, stated plainly
 
