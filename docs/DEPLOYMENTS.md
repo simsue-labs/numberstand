@@ -2,7 +2,7 @@
 
 | Version | Where | Deployed | What it has |
 | --- | --- | --- | --- |
-| v0.1 | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand` (Onyx, height 1,767,212) | 2026-12-11 | Everything in this repository except the closed-stand guard in `rules.gno::take` |
+| v0.1 | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand` (Onyx, height **1,767,212**, deploy tx `5qjQTLQVvQNnE0LNIFsbuWVXR2T0YOgYPOql7KX+TgY=`, gas used 18,219,565) | 2026-12-11 | Everything in this repository except the closed-stand guard in `rules.gno::take` |
 | v0.2 | source in this repository | — | Adds `if s.Closed { panic("this stand is closed") }` and `TestClosedStandRefusesTickets` (13 tests) |
 
 ## Why v0.1 is still the live one
@@ -23,3 +23,10 @@ GNOKEY_PASS=… PKGPATH=gno.land/r/<your address>/numberstand ./scripts/deploy.s
 ```
 
 The script stages the `.gno` files without tests and prints the heights and tx hash.
+
+## The live queue's state was written by real transactions
+
+The stand on Onyx is not a mock: four keyring addresses (`alice`, `bob`, `carol`, `dave`) each took a
+number, and the counter address called, served and skipped. `seed_demo.sh` reproduces the flow on any
+deployment (`GNOKEY_PASS`, `GUEST_PASS`, `PKG`); the state it produced is what the stand page shows —
+`served 1`, `skipped 1`, `last number 4`, `#3` and `#4` waiting.

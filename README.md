@@ -6,7 +6,7 @@ every call, skip and cancellation stays on the record, and each stand is a link 
 
 Demo video (66 s): https://simsue-labs.github.io/numberstand/demo/demo.mp4
 
-Live on the Gno.land testnet (Onyx):
+Live on the Gno.land testnet (Onyx) — deployed at height 1,767,212:
 
 - Home — all stands: https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand
 - A stand mid-shift (served 1, skipped 1, two waiting): https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand:stand/1
