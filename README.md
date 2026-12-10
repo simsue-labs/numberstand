@@ -1,5 +1,7 @@
 # NumberStand
 
+[![gno test](https://github.com/simsue-labs/numberstand/actions/workflows/test.yml/badge.svg)](https://github.com/simsue-labs/numberstand/actions/workflows/test.yml)
+
 **An on-chain take-a-number queue for small shops.** A barber, a clinic, a food stall opens a
 stand; customers take a number; the counter calls the next one. The order is fixed by the chain,
 every call, skip and cancellation stays on the record, and each stand is a link anyone can check.
