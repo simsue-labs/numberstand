@@ -4,6 +4,8 @@
 stand; customers take a number; the counter calls the next one. The order is fixed by the chain,
 every call, skip and cancellation stays on the record, and each stand is a link anyone can check.
 
+Demo video (66 s): https://simsue-labs.github.io/numberstand/demo/demo.mp4
+
 Live on the Gno.land testnet (Onyx):
 
 - Home — all stands: https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand
