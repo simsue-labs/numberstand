@@ -38,6 +38,18 @@ number 2 was called and nobody came.
 Numbers are never reused inside a stand. A skipped ticket leaves a permanent gap, which is the
 difference between a queue that is honest about its no-shows and one that quietly rewrites them.
 
+## A shop starts in a minute
+
+1. Open the realm link and press **Open a stand**, type a name — the page returns a stand number.
+2. Print or share the stand link (`…/numberstand:stand/1`). That link is the queue.
+3. A customer opens the link and presses **Take a number**. Their number is theirs; the page shows
+   their place.
+4. At the counter, press **call next**, then **served** — or **no-show** when nobody answers.
+5. The page keeps the count: how many are waiting, how many were served, how many never came.
+
+Nothing is installed and no account is created: the wallet address that signs the call is the
+customer, and the address that opened the stand is the counter.
+
 ## Why a realm and not a table in a database
 
 - **No server to trust.** The realm renders its own page; the counter and the customers read the
