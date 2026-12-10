@@ -53,7 +53,7 @@ difference between a queue that is honest about its no-shows and one that quietl
 ```bash
 # needs a gnolang/gno checkout (v1.8.1) for the standard library sources
 export GNOROOT=/path/to/gno
-gno test .          # 12 tests, no network
+gno test .          # 13 tests, no network
 ```
 
 Deploy to a testnet (the Onyx endpoints are in `scripts/deploy.sh`):
@@ -81,6 +81,11 @@ GNOKEY_PASS=… ./scripts/deploy.sh
 - The counter is a single address. A shop with several staff needs one key per shift, or a
   future version that adds counters as members.
 - The testnet may reset; the realm is deployed from source in `scripts/deploy.sh` at any time.
+- **The live Onyx realm is v0.1** (height 1,767,212). One guard landed after it: a closed stand
+  now refuses a new ticket in the rules layer (`TestClosedStandRefusesTickets`). Gno does not
+  upgrade a realm in place, so the live page hides the actions for a closed stand instead of the
+  realm rejecting the call; the source in this repository carries the guard. See
+  [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
 ## Hackathon
 

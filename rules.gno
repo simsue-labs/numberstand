@@ -23,6 +23,9 @@ func openStand(owner address, name string, now time.Time) int {
 }
 
 func take(s *Stand, who address, displayName string, now time.Time) int {
+	if s.Closed {
+		panic("this stand is closed")
+	}
 	if position(s, who) != 0 {
 		panic("you already hold a ticket here")
 	}

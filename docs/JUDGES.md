@@ -9,7 +9,7 @@ you to trust a screenshot.
 | A stand mid-shift: 1 served, 1 no-show, 2 waiting | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand:stand/1 |
 | The queue contract | `state.gno`, `rules.gno`, `api.gno` |
 | The UI the realm renders | `render.gno` |
-| The tests | `gno test .` → 12 tests, no network |
+| The tests | `gno test .` → 13 tests, no network |
 | Deployment | `scripts/deploy.sh` (Onyx testnet, chain id `onyx-1`) |
 
 ## What the live stand shows
@@ -38,8 +38,16 @@ did not come.
 | A called ticket cannot be cancelled out of the record | `TestCalledTicketCannotBeCancelled` |
 | The queue is bounded | `TestQueueFull` |
 | A stand closes only when empty | `TestCloseStandRules` |
+| A closed stand refuses a new ticket (source; see DEPLOYMENTS) | `TestClosedStandRefusesTickets` |
 | The rendered page shows the queue and escapes pipes | `TestRender` |
 | The public crossing call works as gnoweb calls it | `TestCrossingCall` |
+
+## Which version is live
+
+The Onyx realm is **v0.1** (deployed 2026-12-11, height 1,767,212). The source in this repository
+is **v0.2**: it adds one guard — a closed stand refuses a new ticket in the rules layer. Gno does
+not upgrade a realm in place, so the live page for a closed stand hides the actions rather than
+having the realm reject the call. [`DEPLOYMENTS.md`](DEPLOYMENTS.md) is the record.
 
 ## What this is not
 

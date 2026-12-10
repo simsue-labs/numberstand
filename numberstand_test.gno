@@ -193,6 +193,18 @@ func TestCloseStandRules(t *testing.T) {
 	}
 }
 
+func TestClosedStandRefusesTickets(t *testing.T) {
+	s := fresh(t, "Closed stand")
+	closeStand(s, alice)
+	func() {
+		defer expectPanic(t, "stand is closed")
+		take(s, bob, "", now)
+	}()
+	if s.Next != 0 || len(s.Queue) != 0 {
+		t.Fatalf("a closed stand must not hand out numbers: next=%d queue=%d", s.Next, len(s.Queue))
+	}
+}
+
 func TestRender(t *testing.T) {
 	n := len(stands)
 	defer func() { stands = stands[:n] }()
