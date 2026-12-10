@@ -111,6 +111,18 @@ GNOKEY_PASS=… ./scripts/deploy.sh
   realm rejecting the call; the source in this repository carries the guard. See
   [`docs/DEPLOYMENTS.md`](docs/DEPLOYMENTS.md).
 
+## Roadmap
+
+- **Several counters per stand.** A shop with two chairs needs two keys; the state already keeps
+  one queue, so this is a role set, not a rewrite.
+- **A caller path for other realms.** A booking realm could take a number for a user — explicitly,
+  with the calling realm named in the record, instead of the implicit identity confusion the
+  user-call rule exists to prevent.
+- **Wait-time from evidence.** Store each call's timestamp in the record and publish the observed
+  gap between calls, not an estimate.
+- **A shop index.** One realm that lists stands by neighbourhood, so a customer opens a page
+  instead of a link someone sent them.
+
 ## Hackathon
 
 Built for the **Gnome Tavern Hackathon** (Gno.land, 2026). Submission record:
