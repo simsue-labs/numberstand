@@ -42,10 +42,12 @@ for i in $(seq 1 "$TRIES"); do
     echo "stand $STAND: $(counters)"
     echo "OK: gnoweb renders stand $STAND with its counters (attempt $i)"
     if [ "$have_gnokey" = 1 ]; then
-      if "$GNOKEY" query vm/qrender --data "$PKG:stand/$STAND" --remote "$REMOTE" 2>&1 | grep -q "$NEEDLE"; then
+      rpc=$("$GNOKEY" query vm/qrender --data "$PKG:stand/$STAND" --remote "$REMOTE" 2>&1)
+      if printf '%s' "$rpc" | grep -q "$NEEDLE"; then
         echo "OK: RPC qrender agrees (attempt $i)"
       else
-        echo "note: RPC qrender did not agree on attempt $i (load-balanced backends can lag)"
+        why=$(printf '%s' "$rpc" | grep -o -m1 -E '502|package not found|deadline exceeded|Connection refused|Error')
+        echo "note: RPC qrender missed on attempt $i (${why:-unexpected output}); gnoweb is the page a judge opens"
       fi
     else
       echo "note: gnokey not installed — gnoweb check only (set GNOKEY=/path/to/gnokey for the RPC cross-check)"
