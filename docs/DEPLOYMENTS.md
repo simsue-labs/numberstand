@@ -30,3 +30,18 @@ The stand on Onyx is not a mock: four keyring addresses (`alice`, `bob`, `carol`
 number, and the counter address called, served and skipped. `seed_demo.sh` reproduces the flow on any
 deployment (`GNOKEY_PASS`, `GUEST_PASS`, `PKG`); the state it produced is what the stand page shows —
 `served 1`, `skipped 1`, `last number 4`, `#3` and `#4` waiting.
+
+## If the testnet resets
+
+Onyx is a testnet and may be reset before judging. Recovery is three commands and about two
+minutes:
+
+```bash
+GNOKEY_PASS=… PKGPATH=gno.land/r/<your address>/numberstand ./scripts/deploy.sh
+PKG=gno.land/r/<your address>/numberstand GNOKEY_PASS=… GUEST_PASS=… ./seed_demo.sh
+./scripts/healthcheck.sh
+```
+
+The second deployment is v0.2, so it also refuses a ticket at a closed stand. The state this
+repository's README describes (`served 1`, `skipped 1`, `#3` and `#4` waiting) is what
+`seed_demo.sh` recreates.
