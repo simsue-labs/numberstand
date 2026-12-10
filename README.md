@@ -52,6 +52,15 @@ difference between a queue that is honest about its no-shows and one that quietl
 Nothing is installed and no account is created: the wallet address that signs the call is the
 customer, and the address that opened the stand is the counter.
 
+## Design note: user calls only
+
+Every crossing function calls `assertUserCall(cur)`: if the frame's previous call was not a user
+account, the transaction is rejected. A realm in between could otherwise act with its own
+identity — one realm taking numbers on behalf of everyone, or calling a competitor's queue dry —
+and the record would name the realm, not a person. The cost is that another realm cannot drive a
+queue on a user's behalf; a shop that wants that would get an explicit, audited caller path in a
+later version rather than an implicit one now.
+
 ## Why a realm and not a table in a database
 
 - **No server to trust.** The realm renders its own page; the counter and the customers read the
