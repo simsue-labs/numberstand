@@ -72,6 +72,7 @@ Deploy to a testnet (the Onyx endpoints are in `scripts/deploy.sh`):
 
 ```bash
 GNOKEY_PASS=… ./scripts/deploy.sh
+./scripts/healthcheck.sh     # is the live realm still rendering the seeded stand?
 ```
 
 ## Layout
