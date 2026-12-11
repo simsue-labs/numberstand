@@ -17,12 +17,12 @@ by the chain, each stand is a link anyone can check — and three things a paper
    with its name, when it was taken, when it ended and how long it was held, at a link
    (`…:stand/N/receipt/M`) a customer can point at and the shop cannot rewrite.
 
-Demo video (75 s): https://simsue-labs.github.io/numberstand/demo/demo.mp4
+Demo video (1 min 53 s): https://simsue-labs.github.io/numberstand/demo/demo.mp4
 
-Live on the Gno.land testnet (Onyx), deployed at height 1,791,848:
+Live on the Gno.land testnet (Onyx), deployed at height 1,791,382:
 
 - Home, every stand: https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand
-- A stand mid-shift (1 served, 1 no-show, 2 waiting, a marked silence):
+- A stand mid-shift (1 served, 1 no-show, 2 waiting, and a silence the page invites any customer to mark):
   https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand:stand/1
 - One number's receipt: …/numberstand:stand/1/receipt/1
 - How it works: …/numberstand:about
