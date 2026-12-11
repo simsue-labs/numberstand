@@ -1,0 +1,42 @@
+{
+  "voice": "en-US-AndrewNeural",
+  "rate": "-2%",
+  "segments": [
+    {
+      "id": "01_title",
+      "shot": "01_title.png",
+      "caption": "NumberStand — the queue that keeps its own evidence",
+      "text": "A paper roll of numbers answers one question: who is next. And nothing else. It cannot tell you how long the shop actually takes, it forgets the customer who never came, and when someone says \"I was here first\", there is nothing to check. NumberStand is that roll, on chain — and it keeps the evidence the paper never did."
+    },
+    {
+      "id": "02_home",
+      "shot": "02_home.png",
+      "caption": "Every stand is one link — with the service time it measured",
+      "text": "This is the live realm on the Gno.land testnet, rendered by the realm itself. Every stand is one link: how many are waiting, how many were served, how many never came — and the average service time the stand measured from its own calls and serves. No server sits between the shop and the customer."
+    },
+    {
+      "id": "03_stand",
+      "shot": "03_stand.png",
+      "caption": "One served, one no-show — and a silence any customer can put on the record",
+      "text": "Here is a stand mid-shift, written by real transactions. Number one was served. Number two was called and skipped as a no-show, and number two is never handed out again. The block above the queue is the evidence: how many serves were measured, the average, the fastest and the slowest. And when a stand with people waiting stops calling, any customer — not the shop — can mark the silence. The next call clears it. The shop can explain a quiet counter; it cannot delete the record."
+    },
+    {
+      "id": "04_receipt",
+      "shot": "04_receipt.png",
+      "caption": "Every number leaves a receipt the shop cannot rewrite",
+      "text": "When a number leaves the queue, it becomes a receipt: served, no-show or cancelled, with the name, the time it was taken, the time it ended and how long it was held. This one is a link the customer can point at, rendered by the realm from state the counter cannot edit."
+    },
+    {
+      "id": "05_tests",
+      "shot": "05_tests.png",
+      "caption": "Thirty-three tests, including a 400-step random walk",
+      "text": "The rules are plain Gno, and the tests are the specification: numbers in order, one ticket per address, only a counter calls and serves, a no-show leaves a gap, a holder can cancel or hand the ticket over, the stall threshold, the receipts, and a four hundred step random walk that re-checks six invariants after every action."
+    },
+    {
+      "id": "06_closing",
+      "shot": "06_closing.png",
+      "caption": "Live on the Gno.land testnet · source and tests on GitHub",
+      "text": "NumberStand. Live on the Gno.land testnet, thirty three tests passing, source on GitHub, built for the Gnome Tavern Hackathon."
+    }
+  ]
+}
