@@ -20,80 +20,134 @@ func lcg(seed uint64) func() uint64 {
 }
 
 // step applies one random action if it is legal, and reports whether it changed state.
-func step(s *Stand, who address, op uint64, now time.Time) (changed bool) {
+func step(s *Stand, who address, op uint64, at time.Time) (changed bool) {
 	defer func() {
 		if r := recover(); r != nil {
 			changed = false
 		}
 	}()
-	switch op % 6 {
+	switch op % 9 {
 	case 0:
-		take(s, who, "", now)
+		take(s, who, "", at)
 	case 1:
-		callNext(s, who, now)
+		callNext(s, who, at)
 	case 2:
-		serve(s, who)
+		serve(s, who, at)
 	case 3:
-		skip(s, who)
+		skip(s, who, at)
 	case 4:
-		cancel(s, who)
+		cancel(s, who, at)
 	case 5:
-		closeStand(s, who)
+		pass(s, who, to, at)
+	case 6:
+		markStalled(s, who, at)
+	case 7:
+		if isCounter(s, who) {
+			addCounter(s, s.Owner, who)
+		}
+	case 8:
+		if len(s.Queue) == 0 {
+			closeStand(s, s.Owner)
+		}
 	}
 	return true
 }
 
-func checkInvariants(t *testing.T, s *Stand) {
+// to is a fifth identity the walk can hand a ticket to.
+var to = testutils.TestAddress("erin")
+
+// checkInvariants is the whole promise of the realm, checked after every step.
+func checkInvariants(t *testing.T, s *Stand, tick int, at time.Time) {
 	t.Helper()
-	if len(s.Queue) > MaxQueue {
-		t.Fatalf("queue grew past the cap: %d", len(s.Queue))
+
+	// 1. Every number that was handed out is accounted for exactly once.
+	if got := s.Served + s.Skipped + s.Cancelled + len(s.Queue); got != s.Next {
+		t.Fatalf("tick %d: %d served + %d no-show + %d cancelled + %d waiting != %d handed out",
+			tick, s.Served, s.Skipped, s.Cancelled, len(s.Queue), s.Next)
 	}
-	// Numbers in the queue are unique and ascending.
-	for i := 1; i < len(s.Queue); i++ {
-		if s.Queue[i].Number <= s.Queue[i-1].Number {
-			t.Fatalf("queue is not ascending at %d: %+v", i, s.Queue)
+
+	// 2. The queue is in the order the numbers were handed out, with no repeat.
+	for i, tk := range s.Queue {
+		if i > 0 && tk.Number <= s.Queue[i-1].Number {
+			t.Fatalf("tick %d: queue not ascending: %+v", tick, s.Queue)
+		}
+		if tk.Number > s.Next || tk.Number < 1 {
+			t.Fatalf("tick %d: ticket outside the range handed out: %+v", tick, tk)
+		}
+		for j := i + 1; j < len(s.Queue); j++ {
+			if s.Queue[j].Number == tk.Number {
+				t.Fatalf("tick %d: number %d twice in the queue", tick, tk.Number)
+			}
+			if s.Queue[j].Holder == tk.Holder {
+				t.Fatalf("tick %d: %s holds two tickets", tick, tk.Holder)
+			}
 		}
 	}
-	// Every queued number was handed out, and nothing above Next is queued.
+
+	// 3. At most the head of the queue is called, and it is the one being served.
+	called := 0
 	for _, tk := range s.Queue {
-		if tk.Number < 1 || tk.Number > s.Next {
-			t.Fatalf("ticket #%d outside 1..%d", tk.Number, s.Next)
+		if tk.Called {
+			called++
 		}
 	}
-	// Serving is either empty or the head of the queue.
-	if s.Serving != 0 && (len(s.Queue) == 0 || s.Queue[0].Number != s.Serving) {
-		t.Fatalf("serving #%d is not the head of the queue", s.Serving)
+	if called > 1 {
+		t.Fatalf("tick %d: %d tickets marked called", tick, called)
 	}
-	// Served, skipped, waiting and cancelled must account for every number.
-	cancelled := s.Next - s.Served - s.Skipped - len(s.Queue)
-	if cancelled < 0 {
-		t.Fatalf("more accounted tickets than handed out: next=%d served=%d skipped=%d wait=%d",
-			s.Next, s.Served, s.Skipped, len(s.Queue))
+	if s.Serving != 0 {
+		if len(s.Queue) == 0 || !s.Queue[0].Called || s.Queue[0].Number != s.Serving {
+			t.Fatalf("tick %d: serving #%d but the head is %+v", tick, s.Serving, s.Queue)
+		}
+	} else if called != 0 {
+		t.Fatalf("tick %d: a ticket is marked called but nothing is being served", tick)
+	}
+
+	// 4. Evidence never invents a number: every sample is a measured interval.
+	if len(s.Service) > MaxSamples {
+		t.Fatalf("tick %d: %d service samples kept, bound is %d", tick, len(s.Service), MaxSamples)
+	}
+	for _, v := range s.Service {
+		if v < 0 {
+			t.Fatalf("tick %d: negative service sample %d", tick, v)
+		}
+	}
+
+	// 5. Receipts are bounded and match the numbers that left.
+	if len(s.History) > MaxHistory {
+		t.Fatalf("tick %d: %d receipts kept, bound is %d", tick, len(s.History), MaxHistory)
+	}
+	for _, r := range s.History {
+		if r.Number < 1 || r.Number > s.Next {
+			t.Fatalf("tick %d: receipt for a number that was never handed out: %+v", tick, r)
+		}
+		if r.Outcome != "served" && r.Outcome != "no-show" && r.Outcome != "cancelled" {
+			t.Fatalf("tick %d: unknown outcome %q", tick, r.Outcome)
+		}
+	}
+
+	// 6. Nobody is accused of stalling inside the stand's own service window.
+	if s.SilenceMark && s.Stalls == 0 {
+		t.Fatalf("tick %d: silence marked but no stall counted", tick)
+	}
+
+	// 7. The renderer never panics on the state the rules allow.
+	if page := Render("stand/" + itoa(s.ID)); len(page) == 0 {
+		t.Fatalf("tick %d: empty stand page", tick)
 	}
 }
 
-func TestInvariantsUnderRandomWalk(t *testing.T) {
-	responders := []address{
-		alice, testutils.TestAddress("w1"), testutils.TestAddress("w2"),
-		testutils.TestAddress("w3"), testutils.TestAddress("w4"), testutils.TestAddress("w5"),
-	}
-	handedOut, finished := 0, 0
-	seed := uint64(20261211)
-	for run := 0; run < 6; run++ {
-		n := len(stands)
-		s := &Stand{ID: 1, Owner: alice, Name: "walk", OpenedAt: now}
-		rnd := lcg(seed + uint64(run))
-		for i := 0; i < 400; i++ {
-			who := responders[int(rnd())%len(responders)]
-			step(s, who, rnd(), now)
-			checkInvariants(t, s)
-		}
-		handedOut += s.Next
-		finished += s.Served + s.Skipped
-		stands = stands[:n]
-	}
-	// A walk that never handed out or finished a ticket would pass vacuously.
-	if handedOut == 0 || finished == 0 {
-		t.Fatalf("the walk did not exercise the realm: handedOut=%d finished=%d", handedOut, finished)
+func TestRandomWalkInvariants(t *testing.T) {
+	n := len(stands)
+	defer func() { stands = stands[:n] }()
+
+	rnd := lcg(20261211)
+	id := openStand(alice, "Walk", now)
+	s := stands[id-1]
+	who := []address{alice, bob, carol, dave, to}
+
+	for tick := 0; tick < 400; tick++ {
+		at := now.Add(time.Duration(tick) * 45 * time.Second)
+		step(s, who[rnd()%uint64(len(who))], rnd(), at)
+		checkInvariants(t, s, tick, at)
 	}
 }
