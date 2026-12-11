@@ -27,6 +27,8 @@ STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
 cp "$(dirname "$0")"/../*.gno "$(dirname "$0")"/../gnomod.toml "$STAGE"/
 rm -f "$STAGE"/*_test.gno
+# The module line must name the path the package is deployed to.
+sed -i "s|^module = .*|module = \"$PKGPATH\"|" "$STAGE/gnomod.toml"
 echo "network : $CHAINID ($REMOTE)"
 echo "package : $PKGPATH"
 echo "staged  : $(ls "$STAGE" | tr '\n' ' ')"
