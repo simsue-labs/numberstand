@@ -12,7 +12,7 @@ trust a screenshot.
 | The design note the realm renders itself | https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand:about |
 | The code | `state.gno`, `rules.gno`, `api.gno`, `render.gno` |
 | The tests | `GNOROOT=… gno test .` → 33 tests, no network |
-| Deployment | `scripts/deploy.sh` (Onyx testnet, chain id `onyx-1`, height 1,791,848) |
+| Deployment | `scripts/deploy.sh` (Onyx testnet, chain id `onyx-1`, height 1,791,382) |
 
 ## What the live stands show
 
@@ -26,8 +26,12 @@ fixture:
 2. **Stand 2 — "Night Market — Tteokbokki"**: the owner added a second counter address; a
    customer handed her ticket to another address with `Pass`; the second counter called and served
    both tickets, so the stand shows two measured service intervals and two receipts.
-3. The `MarkStalled` record: after the counters went quiet with people still waiting, a customer
-   address — not the counter — marked the silence, and the stand page shows it.
+3. **The silence.** Both seeded stands have been quiet for about an hour with people still waiting.
+   The board shows that state (`quiet 57m`), and the stand page tells any customer — not the counter
+   — that they can put it on the record, with the `MarkStalled` link. The rule is covered by four
+   tests; on the live realm the mark itself is one signed call, and the public Onyx RPC was
+   answering intermittently while this page was written, so the state on screen may still show
+   `Stalls on the record: 0` with the offer above the queue.
 
 ## Rules, as tested
 

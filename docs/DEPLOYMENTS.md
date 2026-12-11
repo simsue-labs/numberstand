@@ -2,8 +2,8 @@
 
 | Version | Where | Deployed | What it has |
 | --- | --- | --- | --- |
-| **v0.3** | `gno.land/r/g1a0fwy7tk56z9py5xcfclxmcxhscwqjyndlt6hh/numberstand` (Onyx, height **1,791,848**, tx `Ryn++P+NSOqWdIdBmOQgMGv39x7gkf4dQIefBaQgGkA=`) | 2026-12-12 | This repository: service-time evidence, the public silence record, receipts, staff counters, hand-over, 33 tests |
-| v0.3 staging | `gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand` (Onyx, height 1,791,382) | 2026-12-12 | The same code, deployed first while choosing the final package path. Its stands were seeded while the argument-quoting bug in the seed script was still there, so its stand names carry quotation marks. Kept as a record; not linked from the submission. |
+| **v0.3** | `gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand` (Onyx, height **1,791,382**) | 2026-12-12 | This repository: service-time evidence, the public silence record, receipts, staff counters, hand-over, 33 tests. Its stands were seeded before the seed script stopped quoting its arguments, so the names on chain carry quotation marks; the code is the version in this repository. |
+| v0.3 (second deploy) | `gno.land/r/g1a0fwy7tk56z9py5xcfclxmcxhscwqjyndlt6hh/numberstand` (Onyx, height 1,791,848, tx `Ryn++P+NSOqWdIdBmOQgMGv39x7gkf4dQIefBaQgGkA=`) | 2026-12-12 | The same code from a dedicated deploy key, deployed to give the resubmission its own address. The public Onyx RPC accepted the deploy but never made the package queryable; from 1791400 on, every new `addpkg` on that network behaved this way, including a one-file probe package, so the submission points at the deployment that is actually live. |
 | v0.3 (first attempt) | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstandv3` (Onyx, height 1,791,315) | 2026-12-12 | The same code under a `v3` package name. Abandoned before seeding: Gno.land publishes the package name in every URL, and the project name should not change for a resubmission. |
 | v0.1 | `gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand` (Onyx, height **1,767,212**, tx `5qjQTLQVvQNnE0LNIFsbuWVXR2T0YOgYPOql7KX+TgY=`) | 2026-12-11 | The first submission: stands, tickets, call/serve/skip/cancel/close, 12 tests |
 
@@ -15,9 +15,9 @@ numberstand` fails with `package name "numberstand" does not match path element`
 new state fields and new crossing functions therefore needs a new path and a new deployer address
 if the product name is to stay the same.
 
-The v0.3 realm is deployed from a dedicated key, `g1a0fwy7tk56z9py5xcfclxmcxhscwqjyndlt6hh`. If
-the Gnome Tavern GNOT batch pays a build's testnet deploy address, it is this address that matters
-for this build; the v0.1 realm stays under `g1clg66…`.
+The v0.3 realm is deployed from `g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu`. If the Gnome Tavern
+GNOT batch pays a build's testnet deploy address, it is this address that matters for this build;
+the v0.1 realm stays under `g1clg66…`.
 
 ## Reproducing the live state
 
