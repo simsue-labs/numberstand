@@ -1,29 +1,33 @@
-# Judge checklist — NumberStand
+# Judge checklist — NumberStand v0.3
 
-Every row below is a link on the live testnet or a command in this repository. Nothing here asks
-you to trust a screenshot.
+Every row is a link on the live testnet or a command in this repository. Nothing here asks you to
+trust a screenshot.
 
 | What to check | Where |
 | --- | --- |
-| The realm is deployed and renders | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand |
-| A stand mid-shift: 1 served, 1 no-show, 2 waiting | https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand:stand/1 |
-| The queue contract | `state.gno`, `rules.gno`, `api.gno` |
-| The UI the realm renders | `render.gno` |
-| The tests | `gno test .` → 15 tests, no network |
-| Deployment | `scripts/deploy.sh` (Onyx testnet, chain id `onyx-1`) |
+| The realm is deployed and renders | https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand |
+| A stand mid-shift (1 served, 1 no-show, 2 waiting, a measured service time) | https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand:stand/1 |
+| One number's receipt | https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand:stand/1/receipt/1 |
+| A second stand with two counters and a handed-over ticket | https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand:stand/2 |
+| The design note the realm renders itself | https://onyx.testnets.gno.land/r/g1349djg9mczw8ypl9y6jdhmgsyvnw8grh39n7pu/numberstand:about |
+| The code | `state.gno`, `rules.gno`, `api.gno`, `render.gno` |
+| The tests | `GNOROOT=… gno test .` → 33 tests, no network |
+| Deployment | `scripts/deploy.sh` (Onyx testnet, chain id `onyx-1`, height 1,791,848) |
 
-## What the live stand shows
+## What the live stands show
 
-Stand #1 ("Busan Hair — Saturday") is a real queue on the Onyx testnet, seeded by five signed
-transactions from four different addresses and the counter:
+The state on the testnet was written by signed transactions from five keyring accounts, not by a
+fixture:
 
-1. four addresses took numbers #1–#4;
-2. the counter called #1 and served it (served = 1);
-3. the counter called #2 and skipped it — a no-show. Number 2 is **not** reused (skipped = 1);
-4. the page therefore shows #3 and #4 waiting, and "last number handed out 4".
-
-That last point is the design claim: the gap at #2 is the evidence that somebody was called and
-did not come.
+1. **Stand 1 — "Busan Hair — Saturday"**: four addresses took numbers #1–#4; the counter called
+   #1 and served it (served = 1, one measured service interval); the counter called #2 and skipped
+   it as a no-show (no-shows = 1, number 2 never reused); #3 and #4 are still waiting in the order
+   they arrived.
+2. **Stand 2 — "Night Market — Tteokbokki"**: the owner added a second counter address; a
+   customer handed her ticket to another address with `Pass`; the second counter called and served
+   both tickets, so the stand shows two measured service intervals and two receipts.
+3. The `MarkStalled` record: after the counters went quiet with people still waiting, a customer
+   address — not the counter — marked the silence, and the stand page shows it.
 
 ## Rules, as tested
 
@@ -31,33 +35,46 @@ did not come.
 | --- | --- |
 | Numbers are handed out in order and never reused | `TestOpenAndOrder`, `TestSkipKeepsAGap` |
 | One address holds one ticket per stand | `TestOneTicketPerAddress` |
-| Only the counter calls, serves or skips | `TestOnlyCounterActs` |
+| Only a counter calls, serves or skips | `TestOnlyCounterActs` |
 | A served ticket leaves the queue; the next one is at the head | `TestServeLeavesTheQueue` |
 | A no-show is counted and its number stays unused | `TestSkipKeepsAGap` |
 | A holder can cancel from anywhere in the queue | `TestCancelOwnTicket` |
-| A called ticket cannot be cancelled out of the record | `TestCalledTicketCannotBeCancelled` |
-| The queue is bounded | `TestQueueFull` |
-| A stand closes only when empty | `TestCloseStandRules` |
-| A closed stand refuses a new ticket (source; see DEPLOYMENTS) | `TestClosedStandRefusesTickets` |
-| The rendered page shows the queue and escapes pipes | `TestRender` |
-| The public crossing call works as gnoweb calls it | `TestCrossingCall` |
-| The invariants hold after every step of a random walk | `TestInvariantsUnderRandomWalk` |
+| A called ticket cannot be cancelled | `TestCalledTicketCannotBeCancelled` |
+| The queue is bounded at 60 | `TestQueueFull` |
+| A stand closes only when empty, by its owner | `TestCloseStandRules` |
+| A closed stand refuses tickets and staff changes | `TestClosedStandRefusesTickets` |
+| Names are cleaned for the markdown table | `TestDisplayNameCleaning` |
+| No serve, no estimate | `TestNoEvidenceUntilServe` |
+| Service evidence: count, average, fastest, slowest | `TestServiceEvidence` |
+| The evidence ring keeps 20 samples | `TestServiceEvidenceKeepsLastSamples` |
+| A stall cannot be marked inside the stand's service window | `TestStallNeedsSilence` |
+| A customer can mark a silence; the page shows it | `TestStallByCustomer` |
+| The counter cannot mark its own stand | `TestCounterCannotMarkOwnStall` |
+| One mark per silence, cleared by the next call | `TestStallOnceAndClearedByCall` |
+| The threshold follows the observed pace | `TestStallThresholdFollowsEvidence` |
+| The owner adds and removes counters; limits hold | `TestAddCounter`, `TestCounterLimit`, `TestRemoveCounter` |
+| A second counter runs the queue | `TestSecondCounterCanRunTheQueue` |
+| A ticket can be handed over; a called one cannot | `TestPassTicket`, `TestCalledTicketCannotBePassed` |
+| Every number that leaves leaves a receipt | `TestReceiptsWrittenOnEveryExit` |
+| Receipts are bounded at 50 | `TestReceiptHistoryIsBounded` |
+| The receipt page renders queued and closed numbers | `TestRenderReceiptPage` |
+| The board, stand, about and 404 pages | `TestRender` |
+| Crossing calls work through the realm boundary | `TestCrossingCall` |
+| Six invariants hold after every step of a 400-step walk | `TestRandomWalkInvariants` |
 
-## Which version is live
+## The user-call guard, and how it is checked
 
-The Onyx realm is **v0.1** (deployed 2026-12-11, height 1,767,212). The source in this repository
-is **v0.2**: it adds one guard — a closed stand refuses a new ticket in the rules layer. Gno does
-not upgrade a realm in place, so the live page for a closed stand hides the actions rather than
-having the realm reject the call. [`DEPLOYMENTS.md`](DEPLOYMENTS.md) is the record.
+`assertUserCall(cur)` rejects a call whose previous frame is not a user account. It is exercised
+by `TestCrossingCall`, which drives the crossing functions the way gnoweb does. A *rejection* is
+not covered by a unit test on purpose: in a Gno test a panic raised inside a cross-realm call
+cannot be recovered by the caller, so a test that asserts it would abort the whole run. The guard
+is four lines at the top of `api.gno`, and the security note in the README says what it prevents.
 
-## What this is not
+## Honest limits
 
-- Not a booking system: no times, no deposits, no reminders. It answers "who is next" and keeps
-  the answer.
-- Not multi-counter: one address per stand (see README limits).
-- Not mainnet: deployed on the Onyx testnet, as the hackathon requires.
-
-## Payout
-
-`g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8` (the counter address of the live stand, also the
-deployer; keys held by the builder).
+- Testnet only. Mainnet deployment needs GNOT, which this project does not have: the Gnome Tavern
+  first GNOT batch did not go to this deployment, so the submission states that plainly instead of
+  implying a mainnet link that does not exist.
+- The service-time window is the last 20 serves; the stall floor is 10 minutes. Both are constants
+  in `state.gno`, explained on the `about` page.
+- Receipts are kept for the last 50 numbers per stand.
