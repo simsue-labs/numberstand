@@ -13,6 +13,11 @@ Live on the Gno.land testnet (Onyx) — deployed at height 1,767,212:
 - Home — all stands: https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand
 - A stand mid-shift (served 1, skipped 1, two waiting): https://onyx.testnets.gno.land/r/g1clg66ctg04upf7tpaww5nmt0ymmuq0evm095h8/numberstand:stand/1
 
+![The stand page on the Onyx testnet: 2 waiting, 1 served, 1 no-show, last number 4](docs/img/stand.png)
+
+*What a customer and a counter see — the realm's own render in gnoweb, captured 2026-12-11 from
+the live stand above (no screenshot mock: the page is `render.gno`).*
+
 ## The problem
 
 A paper roll of numbers answers one question — who is next — and nothing else. When the roll is
